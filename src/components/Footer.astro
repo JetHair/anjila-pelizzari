@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 <footer class="pel-footer">
   <div class="pel-wrap footer-inner">
     <div class="footer-col">
-      <span class="footer-brand">{architect.fullName} Studio<sup>&reg;</sup></span>
+      <span class="footer-brand">{architect.fullName}</span>
       <p class="footer-desc">{architect.heroSubtitle}</p>
     </div>
 
@@ -16,7 +16,6 @@ const year = new Date().getFullYear();
         {navLinks.map((item) => (
           <a href={withBase(item.href)}>{item.label}</a>
         ))}
-        <a href={withBase('/admin/')} class="cms-link">CMS Admin</a>
       </nav>
     </div>
 
@@ -76,11 +75,6 @@ const year = new Date().getFullYear();
   .footer-nav a:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-
-  .cms-link {
-    color: var(--muted);
-    margin-top: 0.35rem;
   }
 
   .footer-col--end {

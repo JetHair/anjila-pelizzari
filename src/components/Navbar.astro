@@ -10,7 +10,7 @@ import { architect, navLinks, withBase } from '@data/site';
     </div>
 
     <a href={withBase('/')} class="pel-wordmark">
-      {architect.fullName} Studio<sup>&reg;</sup>
+      {architect.fullName}
     </a>
 
     <button
@@ -28,7 +28,7 @@ import { architect, navLinks, withBase } from '@data/site';
 
 <div class="pel-overlay" data-pel-overlay hidden>
   <div class="pel-wrap overlay-top">
-    <span class="pel-wordmark">{architect.fullName} Studio<sup>&reg;</sup></span>
+    <span class="pel-wordmark">{architect.fullName}</span>
     <button type="button" class="pel-menu-btn" data-pel-close aria-label="Close menu">
       <span class="header-label">Close</span>
       <span class="dots-circle" aria-hidden="true">&times;</span>
@@ -46,7 +46,7 @@ import { architect, navLinks, withBase } from '@data/site';
 
   <div class="pel-wrap overlay-foot">
     <span>{architect.heroSubtitle}</span>
-    <a href={withBase('/admin/')} class="ov-cms">CMS Admin &rarr;</a>
+    <span>&copy; {new Date().getFullYear()} {architect.fullName}</span>
   </div>
 </div>
 
@@ -223,12 +223,6 @@ import { architect, navLinks, withBase } from '@data/site';
     color: #b4b2ac;
     border-top: 1px solid rgba(240, 239, 235, 0.2);
     padding-top: 1.5rem;
-  }
-
-  .ov-cms {
-    color: var(--bg);
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 
   @media (max-width: 640px) {
