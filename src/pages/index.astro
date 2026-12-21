@@ -1,0 +1,303 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, getAllArtworks } from '@data/portfolio';
+
+const projects = await getAllProjects();
+const artworks = await getAllArtworks();
+const heroProject = projects[0];
+const pairProjects = projects.slice(0, 2);
+const trioProjects = projects.slice(2, 5);
+---
+
+<BaseLayout title={architect.metaTitle} description={architect.metaDescription}>
+  <!-- Centered Editorial Hero Visual -->
+  <section class="pel-hero">
+    <div class="pel-wrap hero-stack">
+      <div class="hero-kicker">
+        <span>Architecture</span>
+        <span>Interior Design</span>
+        <span>Artworks</span>
+      </div>
+
+      {heroProject && (
+        <a href={withBase(`/projects/${heroProject.slug}`)} class="hero-frame">
+          <img src={heroProject.coverImageUrl} alt={heroProject.title} />
+        </a>
+      )}
+
+      <div class="hero-statement reveal">
+        <p class="statement-text">
+          Architecture for shaping a <span class="serif-it">space</span> to{' '}
+          <span class="serif-it">reflect</span> — where form meets function across residential,
+          interior, and <span class="serif-it">curated</span> works.
+        </p>
+        <div class="statement-actions">
+          <a href={withBase('/about')} class="text-link">About</a>
+          <a href={withBase('/projects')} class="pill-cta">View Projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Discover Year Band -->
+  <section class="year-band reveal">
+    <div class="pel-wrap year-inner">
+      <span class="year-label">Discover</span>
+      <h2 class="year-title">
+        ANJILA <span class="serif-it">Khadka</span>
+      </h2>
+      <span class="year-range">2023 &mdash;&mdash; 2026</span>
+    </div>
+  </section>
+
+  <!-- Signature Alternating 2-up + 3-up Editorial Works -->
+  <section class="works-section">
+    <div class="pel-wrap">
+      <div class="works-head">
+        <h2>Selected <span class="serif-it">Works</span></h2>
+        <a href={withBase('/projects')} class="back-micro">View All Projects &rarr;</a>
+      </div>
+
+      <div class="row-2">
+        {pairProjects.map((project, idx) => (
+          <a href={withBase(`/projects/${project.slug}`)} class="pel-card reveal">
+            <div class="pel-card-media">
+              <img src={project.coverImageUrl} alt={project.title} loading={idx === 0 ? 'eager' : 'lazy'} />
+            </div>
+            <div class="pel-card-meta">
+              <div class="pel-card-left">
+                <span class="pel-card-year">{project.year}</span>
+                <span class="pel-card-title">{project.title}</span>
+              </div>
+              <span class="pel-card-cta">View project</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="row-3">
+        {trioProjects.map((project) => (
+          <a href={withBase(`/projects/${project.slug}`)} class="pel-card reveal">
+            <div class="pel-card-media">
+              <img src={project.coverImageUrl} alt={project.title} loading="lazy" />
+            </div>
+            <div class="pel-card-meta">
+              <div class="pel-card-left">
+                <span class="pel-card-year">{project.year}</span>
+                <span class="pel-card-title">{project.title}</span>
+              </div>
+              <span class="pel-card-cta">View project</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {artworks.length > 0 && (
+    <section class="art-preview">
+      <div class="pel-wrap">
+        <div class="works-head">
+          <h2>Art<span class="serif-it">works</span></h2>
+          <a href={withBase('/artworks')} class="back-micro">Explore Artworks &rarr;</a>
+        </div>
+        <div class="row-2">
+          {artworks.slice(0, 2).map((art) => (
+            <a href={withBase(`/artworks/${art.slug}`)} class="pel-card reveal">
+              <div class="pel-card-media">
+                <img src={art.imageUrl} alt={art.title} loading="lazy" />
+              </div>
+              <div class="pel-card-meta">
+                <div class="pel-card-left">
+                  <span class="pel-card-year">{art.year}</span>
+                  <span class="pel-card-title">{art.title}</span>
+                </div>
+                <span class="pel-card-cta">View artwork</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .pel-hero {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .hero-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .hero-kicker {
+    display: flex;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero-frame {
+    width: min(100%, 760px);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .hero-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-frame:hover img {
+    transform: scale(1.03);
+  }
+
+  .hero-statement {
+    max-width: 52rem;
+    text-align: center;
+  }
+
+  .statement-text {
+    font-size: clamp(1.6rem, 3.1vw, 2.55rem);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .statement-text .serif-it {
+    font-size: 1.12em;
+  }
+
+  .statement-actions {
+    margin-top: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .text-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pill-cta {
+    padding: 0.7rem 1.55rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+  }
+
+  .pill-cta:hover {
+    opacity: 0.8;
+  }
+
+  /* Year band */
+  .year-band {
+    border-block: 1px solid var(--border);
+    padding-block: clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .year-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: center;
+  }
+
+  .year-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .year-title {
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .year-title .serif-it {
+    font-size: 1.1em;
+  }
+
+  .year-range {
+    font-size: 0.88rem;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+
+  /* Works */
+  .works-section,
+  .art-preview {
+    padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .works-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .works-head h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .works-head h2 .serif-it {
+    font-size: 1.1em;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  .row-3 {
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .row-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .row-2,
+    .row-3 {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-kicker {
+      gap: 1rem;
+      font-size: 0.7rem;
+    }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllArtworks, type Artwork } from '@data/portfolio';
+
+export async function getStaticPaths() {
+  const artworks = await getAllArtworks();
+  return artworks.map((artwork) => ({
+    params: { slug: artwork.slug },
+    props: { artwork },
+  }));
+}
+
+interface Props {
+  artwork: Artwork;
+}
+
+const { artwork } = Astro.props;
+---
+
+<BaseLayout title={`${artwork.title} — ${architect.fullName}`} description={artwork.description}>
+  <section class="art-detail">
+    <div class="pel-wrap">
+      <a href={withBase('/artworks')} class="back-micro">&larr; Back to Artworks</a>
+
+      <div class="detail-grid">
+        <div class="detail-media">
+          <img src={artwork.imageUrl} alt={artwork.title} />
+        </div>
+        <div class="detail-copy">
+          <span class="detail-year">{artwork.year}{artwork.tags.length > 0 && ` · ${artwork.tags.join(', ')}`}</span>
+          <h1>{artwork.title}</h1>
+          {artwork.description && <p class="detail-desc">{artwork.description}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .art-detail {
+    padding-block: 1.5rem 4rem;
+  }
+
+  .detail-grid {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .detail-media img {
+    width: 100%;
+    height: auto;
+  }
+
+  .detail-year {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 0.65rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+  }
+
+  .detail-desc {
+    margin-top: 1.25rem;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

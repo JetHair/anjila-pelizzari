@@ -1,0 +1,103 @@
+---
+import { architect, navLinks, withBase } from '@data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="pel-footer">
+  <div class="pel-wrap footer-inner">
+    <div class="footer-col">
+      <span class="footer-brand">{architect.fullName} Studio<sup>&reg;</sup></span>
+      <p class="footer-desc">{architect.heroSubtitle}</p>
+    </div>
+
+    <div class="footer-col">
+      <span class="footer-heading">Index</span>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        {navLinks.map((item) => (
+          <a href={withBase(item.href)}>{item.label}</a>
+        ))}
+        <a href={withBase('/admin/')} class="cms-link">CMS Admin</a>
+      </nav>
+    </div>
+
+    <div class="footer-col footer-col--end">
+      <span class="footer-heading">Portfolio</span>
+      <span class="footer-note">2023 &mdash; {year}</span>
+      <span class="footer-note">&copy; {year} {architect.fullName}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pel-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 5rem;
+    padding-block: 3.5rem 2.5rem;
+    background: var(--bg);
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .footer-brand {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .footer-desc {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 22rem;
+  }
+
+  .footer-heading {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+  }
+
+  .footer-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cms-link {
+    color: var(--muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-col--end {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-note {
+    font-size: 0.88rem;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+
+  @media (max-width: 720px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

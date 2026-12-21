@@ -1,0 +1,260 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, getOtherProjects, type Project } from '@data/portfolio';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const others = await getOtherProjects(project.slug, 3);
+---
+
+<BaseLayout
+  title={`${project.title} — ${architect.fullName}`}
+  description={`${project.title} (${project.year}) — ${project.description}`}
+>
+  <section class="case-head">
+    <div class="pel-wrap">
+      <a href={withBase('/projects')} class="back-micro">&larr; Back to Portfolio</a>
+
+      <div class="head-grid">
+        <div>
+          <span class="case-year">{project.year}</span>
+          <h1 class="case-title">{project.title}</h1>
+          {project.description && <p class="case-desc serif-it">{project.description}</p>}
+        </div>
+
+        <dl class="pel-specs">
+          <div>
+            <dt>Architect</dt>
+            <dd>{architect.fullName}</dd>
+          </div>
+          <div>
+            <dt>Date</dt>
+            <dd>{project.year}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{project.description || '—'}</dd>
+          </div>
+          <div>
+            <dt>Project Type</dt>
+            <dd>{project.tags.length > 0 ? project.tags.join(', ') : 'Architecture'}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-cover">
+    <div class="pel-wrap">
+      <img src={project.coverImageUrl} alt={project.title} />
+    </div>
+  </section>
+
+  {project.contentSections.length > 0 && (
+    <section class="case-body">
+      <div class="pel-wrap body-stack">
+        {project.contentSections.map((sec) => {
+          const hasImg = Boolean(sec.imageUrl);
+          const hasTxt = Boolean(sec.heading || sec.text);
+          const split = hasImg && hasTxt && sec.layout !== 'full-width';
+          return (
+            <article class:list={['spread reveal', split && 'spread--split', sec.layout === 'text-right' && 'is-reverse']}>
+              {hasTxt && (
+                <div class="spread-copy">
+                  {sec.heading && <h2 class="spread-title">{sec.heading}</h2>}
+                  {sec.text && <p class="spread-text">{sec.text}</p>}
+                </div>
+              )}
+              {hasImg && (
+                <div class="spread-media">
+                  <img src={sec.imageUrl} alt={sec.heading ?? project.title} loading="lazy" />
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <section class="case-related">
+    <div class="pel-wrap">
+      <div class="rel-head">
+        <h2>Other <span class="serif-it">Projects</span></h2>
+        <a href={withBase('/projects')} class="back-micro">View All &rarr;</a>
+      </div>
+      <div class="rel-grid">
+        {others.map((item) => (
+          <a href={withBase(`/projects/${item.slug}`)} class="pel-card reveal">
+            <div class="pel-card-media">
+              <img src={item.coverImageUrl} alt={item.title} loading="lazy" />
+            </div>
+            <div class="pel-card-meta">
+              <div class="pel-card-left">
+                <span class="pel-card-year">{item.year}</span>
+                <span class="pel-card-title">{item.title}</span>
+              </div>
+              <span class="pel-card-cta">View project</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-block: 1.5rem clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .head-grid {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .case-year {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .case-title {
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    line-height: 0.98;
+  }
+
+  .case-desc {
+    margin-top: 0.9rem;
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    color: var(--muted);
+  }
+
+  .pel-specs {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .pel-specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .pel-specs dt {
+    color: var(--muted);
+  }
+
+  .pel-specs dd {
+    margin: 0;
+    text-align: right;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .case-cover img {
+    width: 100%;
+    max-height: 82vh;
+    object-fit: cover;
+  }
+
+  .case-body {
+    padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  }
+
+  .body-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .spread {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .spread--split {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .spread--split.is-reverse .spread-copy {
+    order: 2;
+  }
+
+  .spread-title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .spread-text {
+    margin-top: 0.9rem;
+    color: var(--ink);
+    max-width: 36rem;
+    font-size: 1rem;
+  }
+
+  .spread-media img {
+    width: 100%;
+    height: auto;
+  }
+
+  .case-related {
+    border-top: 1px solid var(--border);
+    padding-top: 3.5rem;
+  }
+
+  .rel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2rem;
+  }
+
+  .rel-head h2 {
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  }
+
+  .rel-head h2 .serif-it {
+    font-size: 1.1em;
+  }
+
+  .rel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+
+  @media (max-width: 860px) {
+    .head-grid,
+    .spread--split,
+    .rel-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .spread--split.is-reverse .spread-copy {
+      order: 0;
+    }
+  }
+</style>

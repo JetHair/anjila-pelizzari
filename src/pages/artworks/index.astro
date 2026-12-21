@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllArtworks } from '@data/portfolio';
+
+const artworks = await getAllArtworks();
+---
+
+<BaseLayout title={`Artworks — ${architect.fullName}`}>
+  <section class="portfolio-head">
+    <div class="pel-wrap">
+      <a href={withBase('/')} class="back-micro">&larr; Back to Home</a>
+
+      <div class="title-switcher-row">
+        <h1 class="giant-title">
+          Art<span class="serif-it">works</span>
+        </h1>
+
+        <div class="category-switcher" aria-label="Switch collection">
+          <a href={withBase('/projects')} class="switch-item">
+            Port<span class="serif-it">folio</span>
+          </a>
+          <span class="switch-item is-active">
+            Art<span class="serif-it">works</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="art-gallery">
+    <div class="pel-wrap row-2">
+      {artworks.map((art) => (
+        <a href={withBase(`/artworks/${art.slug}`)} class="pel-card reveal">
+          <div class="pel-card-media">
+            <img src={art.imageUrl} alt={art.title} />
+          </div>
+          <div class="pel-card-meta">
+            <div class="pel-card-left">
+              <span class="pel-card-year">{art.year}</span>
+              <span class="pel-card-title">{art.title}</span>
+            </div>
+            <span class="pel-card-cta">View artwork</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .portfolio-head {
+    padding-block: 1.5rem clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .title-switcher-row {
+    margin-top: clamp(2.5rem, 6vw, 5.5rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .giant-title {
+    font-size: clamp(3.4rem, 7vw, 5.75rem);
+    font-weight: 600;
+    line-height: 0.95;
+  }
+
+  .giant-title .serif-it {
+    font-size: 1.1em;
+  }
+
+  .category-switcher {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.08;
+  }
+
+  .switch-item {
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 600;
+    color: var(--faint);
+    transition: color 0.2s ease;
+  }
+
+  .switch-item .serif-it {
+    font-size: 1.08em;
+  }
+
+  .switch-item.is-active,
+  .switch-item:hover {
+    color: var(--ink);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  @media (max-width: 640px) {
+    .row-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .category-switcher {
+      align-items: flex-start;
+    }
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { architect, withBase } from '@data/site';
+import { getAllProjects, type Project } from '@data/portfolio';
+
+const projects = await getAllProjects();
+
+// Build alternating 2-column / 3-column editorial rows matching pelizzari.com/en/portfolio/
+const rows: { cols: 2 | 3; items: Project[] }[] = [];
+let idx = 0;
+let toggle = true;
+while (idx < projects.length) {
+  const size = toggle ? 2 : 3;
+  rows.push({
+    cols: size,
+    items: projects.slice(idx, idx + size),
+  });
+  idx += size;
+  toggle = !toggle;
+}
+---
+
+<BaseLayout
+  title={`Portfolio — ${architect.fullName}`}
+  description={`Architectural portfolio of ${architect.fullName}`}
+>
+  <section class="portfolio-head">
+    <div class="pel-wrap">
+      <a href={withBase('/')} class="back-micro">&larr; Back to Home</a>
+
+      <div class="title-switcher-row">
+        <h1 class="giant-title">
+          Port<span class="serif-it">folio</span>
+        </h1>
+
+        <div class="category-switcher" aria-label="Switch collection">
+          <span class="switch-item is-active">
+            Port<span class="serif-it">folio</span>
+          </span>
+          <a href={withBase('/artworks')} class="switch-item">
+            Art<span class="serif-it">works</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="portfolio-gallery">
+    <div class="pel-wrap gallery-rows">
+      {rows.map((row) => (
+        <div class:list={['gallery-row', row.cols === 2 ? 'gallery-row--2' : 'gallery-row--3']}>
+          {row.items.map((project, itemIdx) => (
+            <a href={withBase(`/projects/${project.slug}`)} class="pel-card reveal">
+              <div class="pel-card-media">
+                <img
+                  src={project.coverImageUrl}
+                  alt={project.title}
+                  loading={row === rows[0] && itemIdx < 2 ? 'eager' : 'lazy'}
+                />
+              </div>
+              <div class="pel-card-meta">
+                <div class="pel-card-left">
+                  <span class="pel-card-year">{project.year}</span>
+                  <span class="pel-card-title">{project.title}</span>
+                </div>
+                <span class="pel-card-cta">View project</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .portfolio-head {
+    padding-block: 1.5rem clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .title-switcher-row {
+    margin-top: clamp(2.5rem, 6vw, 5.5rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .giant-title {
+    font-size: clamp(3.4rem, 7vw, 5.75rem);
+    font-weight: 600;
+    line-height: 0.95;
+  }
+
+  .giant-title .serif-it {
+    font-size: 1.1em;
+  }
+
+  .category-switcher {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.08;
+  }
+
+  .switch-item {
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 600;
+    color: var(--faint);
+    transition: color 0.2s ease;
+  }
+
+  .switch-item .serif-it {
+    font-size: 1.08em;
+  }
+
+  .switch-item.is-active,
+  .switch-item:hover {
+    color: var(--ink);
+  }
+
+  .gallery-rows {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.75rem, 5vw, 4rem);
+  }
+
+  .gallery-row--2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  .gallery-row--3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .gallery-row--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .gallery-row--2,
+    .gallery-row--3 {
+      grid-template-columns: 1fr;
+    }
+
+    .category-switcher {
+      align-items: flex-start;
+    }
+  }
+</style>
